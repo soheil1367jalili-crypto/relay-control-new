@@ -178,7 +178,16 @@ public class MainActivity extends Activity {
         LinearLayout groups=card(); TextView gh=text("کنترل هم‌زمان رله‌ها",12,0xff80dfff); groups.addView(gh); LinearLayout gr=horizontal(); groupOnButton=button("⏻ روشن کردن هر دو",0xff087b35); groupOffButton=button("◯ خاموش کردن هر دو",0xff26364d); gr.addView(groupOnButton,new LinearLayout.LayoutParams(0,dp(43),1)); View gg=new View(this); gr.addView(gg,new LinearLayout.LayoutParams(dp(7),1)); gr.addView(groupOffButton,new LinearLayout.LayoutParams(0,dp(43),1)); groups.addView(gr); registerSmsButton(groupOnButton);registerSmsButton(groupOffButton);groupOnButton.setOnClickListener(v->sendSms("#RAON"));groupOffButton.setOnClickListener(v->sendSms("#RAOF"));
 
         LinearLayout tools=card(); LinearLayout tr=horizontal(); Button refresh=button("↻  دریافت دستی دماها",0xff075c91); tr.addView(refresh,new LinearLayout.LayoutParams(0,dp(43),1)); registerSmsButton(refresh); refresh.setOnClickListener(v->sendSms("#RAVZ")); Button names=button("⚙ تنظیم نام‌ها",0xff183c5e); LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,dp(43),1);np.leftMargin=dp(7);tr.addView(names,np); names.setOnClickListener(v->editNames()); tools.addView(tr);
-        phoneView=text("",11,muted); tools.addView(phoneView);
+        phoneView=text("",16,Color.WHITE);
+        phoneView.setGravity(Gravity.CENTER);
+        phoneView.setTextDirection(View.TEXT_DIRECTION_RTL);
+        phoneView.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        phoneView.setLetterSpacing(0.04f);
+        phoneView.setPadding(dp(10),dp(10),dp(10),dp(10));
+        phoneView.setBackground(shape(0xff102a48,0xff030b18,0xff087fc7));
+        LinearLayout.LayoutParams phoneViewParams = new LinearLayout.LayoutParams(-1,-2);
+        phoneViewParams.topMargin = dp(8);
+        tools.addView(phoneView, phoneViewParams);
         Button changePhone = button("تغییر شماره سیم‌کارت دستگاه", 0xff16466b);
         LinearLayout.LayoutParams phoneButtonParams = new LinearLayout.LayoutParams(-1, dp(42));
         phoneButtonParams.topMargin = dp(6);
@@ -308,7 +317,9 @@ public class MainActivity extends Activity {
     private void refreshAll() {
         if (phoneView == null) return;
         SharedPreferences p = AppState.prefs(this); phone = p.getString("phone", "");
-        phoneView.setText("شماره دستگاه: " + (phone.isEmpty() ? "هنوز ثبت نشده" : phone));
+        // Keep the Persian label RTL, but isolate the phone number as an LTR run.
+        String displayedPhone = phone.isEmpty() ? "هنوز ثبت نشده" : "\u2066" + phone.trim() + "\u2069";
+        phoneView.setText("شماره دستگاه:\n" + displayedPhone);
         long left = p.getLong("lock_until", 0L) - System.currentTimeMillis();
         boolean locked = left > 0;
         cooldownView.setText(locked ? "●  فرمان‌ها تا " + ((left + 999) / 1000) + " ثانیه دیگر قفل هستند" : "●  آماده دریافت فرمان جدید");
