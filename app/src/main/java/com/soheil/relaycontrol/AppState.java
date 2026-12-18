@@ -41,21 +41,22 @@ final class AppState {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         am.cancel(pi);
         long when = Math.max(System.currentTimeMillis() + 1000L, endAt);
-        // Use an exact wake-up alarm so the timer can fire while the app process
-        // is not running and the device is idle. The app targets API 28, so this
-        // does not require the Android 12 exact-alarm special access flow.
+        // Alarm-clock alarms are exact, wake the device from Doze, and are
+        // prioritized by Android even when the app process is not alive.
         try {
-            if (android.os.Build.VERSION.SDK_INT >= 23) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+            if (android.os.Build.VERSION.SDK_INT >= 21) {
+                Intent open = new Intent(c, MainActivity.class);
+                PendingIntent show = PendingIntent.getActivity(c, 900 + relay, open,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, show), pi);
             } else if (android.os.Build.VERSION.SDK_INT >= 19) {
                 am.setExact(AlarmManager.RTC_WAKEUP, when, pi);
             } else {
                 am.set(AlarmManager.RTC_WAKEUP, when, pi);
             }
         } catch (SecurityException ex) {
-            // Keep a best-effort fallback on devices that restrict exact alarms.
             if (android.os.Build.VERSION.SDK_INT >= 23) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
             } else {
                 am.set(AlarmManager.RTC_WAKEUP, when, pi);
             }

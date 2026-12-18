@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.SEND_SMS"/>
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:allowBackup="true"
@@ -29,6 +30,10 @@
         </receiver>
         <receiver
             android:name=".AutoOffReceiver"
+            android:enabled="true"
+            android:exported="false"/>
+        <receiver
+            android:name=".SmsSentReceiver"
             android:enabled="true"
             android:exported="false"/>
         <receiver
